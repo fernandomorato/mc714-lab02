@@ -1,0 +1,81 @@
+version: "3.9"
+
+# Cenario 3: Eleicao de Lider (Algoritmo Bully)
+# 5 nos (IDs 0..4). O node4 (maior ID) deve ser eleito coordenador inicial.
+# O script run_election.sh derruba o node4 no meio da execucao para
+# demonstrar a re-eleicao (o node3 deve assumir como novo coordenador).
+
+x-node-build: &node-build
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+
+services:
+  node0:
+    <<: *node-build
+    container_name: election_node0
+    hostname: node0
+    command: ["python3", "src/node_election.py"]
+    environment:
+      - NODE_ID=0
+      - NODE_NAME=node0
+      - PORT=5000
+      - PEERS=1:node1:5000,2:node2:5000,3:node3:5000,4:node4:5000
+      - START_DELAY=5
+    networks: [labnet]
+
+  node1:
+    <<: *node-build
+    container_name: election_node1
+    hostname: node1
+    command: ["python3", "src/node_election.py"]
+    environment:
+      - NODE_ID=1
+      - NODE_NAME=node1
+      - PORT=5000
+      - PEERS=0:node0:5000,2:node2:5000,3:node3:5000,4:node4:5000
+      - START_DELAY=5
+    networks: [labnet]
+
+  node2:
+    <<: *node-build
+    container_name: election_node2
+    hostname: node2
+    command: ["python3", "src/node_election.py"]
+    environment:
+      - NODE_ID=2
+      - NODE_NAME=node2
+      - PORT=5000
+      - PEERS=0:node0:5000,1:node1:5000,3:node3:5000,4:node4:5000
+      - START_DELAY=5
+    networks: [labnet]
+
+  node3:
+    <<: *node-build
+    container_name: election_node3
+    hostname: node3
+    command: ["python3", "src/node_election.py"]
+    environment:
+      - NODE_ID=3
+      - NODE_NAME=node3
+      - PORT=5000
+      - PEERS=0:node0:5000,1:node1:5000,2:node2:5000,4:node4:5000
+      - START_DELAY=5
+    networks: [labnet]
+
+  node4:
+    <<: *node-build
+    container_name: election_node4
+    hostname: node4
+    command: ["python3", "src/node_election.py"]
+    environment:
+      - NODE_ID=4
+      - NODE_NAME=node4
+      - PORT=5000
+      - PEERS=0:node0:5000,1:node1:5000,2:node2:5000,3:node3:5000
+      - START_DELAY=5
+    networks: [labnet]
+
+networks:
+  labnet:
+    driver: bridge

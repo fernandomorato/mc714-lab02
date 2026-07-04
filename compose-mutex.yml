@@ -1,0 +1,66 @@
+version: "3.9"
+
+# Cenario 2: Exclusao Mutua Distribuida (Ricart-Agrawala)
+# 4 nos disputam o acesso a uma secao critica em varias rodadas.
+
+x-node-build: &node-build
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+
+services:
+  node0:
+    <<: *node-build
+    container_name: mutex_node0
+    hostname: node0
+    command: ["python3", "src/node_mutex.py"]
+    environment:
+      - NODE_ID=0
+      - NODE_NAME=node0
+      - PORT=5000
+      - PEERS=1:node1:5000,2:node2:5000,3:node3:5000
+      - NUM_ROUNDS=3
+    networks: [labnet]
+
+  node1:
+    <<: *node-build
+    container_name: mutex_node1
+    hostname: node1
+    command: ["python3", "src/node_mutex.py"]
+    environment:
+      - NODE_ID=1
+      - NODE_NAME=node1
+      - PORT=5000
+      - PEERS=0:node0:5000,2:node2:5000,3:node3:5000
+      - NUM_ROUNDS=3
+    networks: [labnet]
+
+  node2:
+    <<: *node-build
+    container_name: mutex_node2
+    hostname: node2
+    command: ["python3", "src/node_mutex.py"]
+    environment:
+      - NODE_ID=2
+      - NODE_NAME=node2
+      - PORT=5000
+      - PEERS=0:node0:5000,1:node1:5000,3:node3:5000
+      - NUM_ROUNDS=3
+    networks: [labnet]
+
+  node3:
+    <<: *node-build
+    container_name: mutex_node3
+    hostname: node3
+    command: ["python3", "src/node_mutex.py"]
+    environment:
+      - NODE_ID=3
+      - NODE_NAME=node3
+      - PORT=5000
+      - PEERS=0:node0:5000,1:node1:5000,2:node2:5000
+      - NUM_ROUNDS=3
+    networks: [labnet]
+
+networks:
+  labnet:
+    driver: bridge

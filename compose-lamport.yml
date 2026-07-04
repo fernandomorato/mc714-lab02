@@ -1,0 +1,67 @@
+version: "3.9"
+
+# Cenario 1: Relogio Logico de Lamport
+# 4 nos trocam mensagens aleatoriamente e/ou geram eventos internos,
+# atualizando seu relogio logico segundo as regras de Lamport.
+
+x-node-build: &node-build
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+
+services:
+  node0:
+    <<: *node-build
+    container_name: lamport_node0
+    hostname: node0
+    command: ["python3", "src/node_lamport.py"]
+    environment:
+      - NODE_ID=0
+      - NODE_NAME=node0
+      - PORT=5000
+      - PEERS=1:node1:5000,2:node2:5000,3:node3:5000
+      - NUM_EVENTS=8
+    networks: [labnet]
+
+  node1:
+    <<: *node-build
+    container_name: lamport_node1
+    hostname: node1
+    command: ["python3", "src/node_lamport.py"]
+    environment:
+      - NODE_ID=1
+      - NODE_NAME=node1
+      - PORT=5000
+      - PEERS=0:node0:5000,2:node2:5000,3:node3:5000
+      - NUM_EVENTS=8
+    networks: [labnet]
+
+  node2:
+    <<: *node-build
+    container_name: lamport_node2
+    hostname: node2
+    command: ["python3", "src/node_lamport.py"]
+    environment:
+      - NODE_ID=2
+      - NODE_NAME=node2
+      - PORT=5000
+      - PEERS=0:node0:5000,1:node1:5000,3:node3:5000
+      - NUM_EVENTS=8
+    networks: [labnet]
+
+  node3:
+    <<: *node-build
+    container_name: lamport_node3
+    hostname: node3
+    command: ["python3", "src/node_lamport.py"]
+    environment:
+      - NODE_ID=3
+      - NODE_NAME=node3
+      - PORT=5000
+      - PEERS=0:node0:5000,1:node1:5000,2:node2:5000
+      - NUM_EVENTS=8
+    networks: [labnet]
+
+networks:
+  labnet:
+    driver: bridge
